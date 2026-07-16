@@ -1,0 +1,35 @@
+{
+  "name": "dpflow-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.ts",
+  "scripts": {
+    "dev": "nodemon src/index.ts",
+    "build":"tsc",
+    "start":"node dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "assemblyai": "^4.35.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "multer": "^2.2.0",
+    "skia-canvas": "^3.0.8",
+    "socket.io": "^4.8.3",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/ffprobe-static": "^2.0.3",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^26.1.0",
+    "ts-node": "^10.9.2"
+  }
+}

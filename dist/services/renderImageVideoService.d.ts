@@ -1,0 +1,2 @@
+export declare function renderImageVideoService(project: any, tracks: any, subtitles: any, mute: boolean, subtitleTheme: any, socketId: any): Promise<unknown>;
+//# sourceMappingURL=renderImageVideoService.d.ts.map
