@@ -193,7 +193,12 @@ format=yuv420p[v${index}]`
     }
 
     args.push("-pix_fmt", "yuv420p");
-    args.push("-c:v", "h264_qsv", "-global_quality", "23");
+    args.push(
+      "-c:v",
+      process.env.FFMPEG_ENCODER || "libx264",
+      "-global_quality",
+      "23"
+    );
 
     args.push("-movflags", "+faststart");
 
