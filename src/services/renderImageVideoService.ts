@@ -25,6 +25,7 @@ export async function renderImageVideoService(
       ? createSrt(subtitles)
       : "";
     const args = [];
+    args.push("-threads", "0");
 
     const clipInfos = await Promise.all(
       clips.map(async (clip: any) => {
@@ -85,16 +86,7 @@ export async function renderImageVideoService(
     });
 
     if (project.applySubtitleStyle) {
-      args.push(
-        "-f",
-        "image2pipe",
-        "-vcodec",
-        "png",
-        "-r",
-        project.fps.toString(),
-        "-i",
-        "-"
-      );
+      args.push("-f", "image2pipe", "-vcodec", "png", "-r", "30", "-i", "-");
     }
 
     const output = path.join(
@@ -108,11 +100,17 @@ export async function renderImageVideoService(
     const mixedAudioInputs: string[] = [];
 
     clips.forEach((clip: any, index: number) => {
+      //       filters.push(
+      //         `[${index}:v]scale=${project.width}:${project.height}:force_original_aspect_ratio=decrease,\
+      // pad=${project.width}:${project.height}:(ow-iw)/2:(oh-ih)/2,\
+      // setsar=1,\
+      // fps=${project.fps},\
+      // format=yuv420p[v${index}]`
+      //       );
       filters.push(
         `[${index}:v]scale=${project.width}:${project.height}:force_original_aspect_ratio=decrease,\
 pad=${project.width}:${project.height}:(ow-iw)/2:(oh-ih)/2,\
 setsar=1,\
-fps=${project.fps},\
 format=yuv420p[v${index}]`
       );
     });
@@ -195,6 +193,9 @@ format=yuv420p[v${index}]`
     }
 
     args.push("-pix_fmt", "yuv420p");
+    args.push("-c:v", "h264_qsv", "-global_quality", "23");
+
+    args.push("-movflags", "+faststart");
 
     args.push(output);
 

@@ -474,13 +474,53 @@ function renderLine(
   ctx.restore();
 }
 
+function hasRunningAnimation(
+  activeLines: any[],
+  t: number,
+  subtitleTheme: any
+) {
+  const continuousAnimations = ["wave", "shake"];
+
+  for (const line of activeLines) {
+    const theme =
+      line.useCustomTheme && line.theme ? line.theme : subtitleTheme;
+
+    const animation = theme?.subtitle?.animation;
+
+    // These always animate
+    if (continuousAnimations.includes(animation)) {
+      return true;
+    }
+
+    for (const word of line.words) {
+      const isActive = word.start <= t && word.end >= t;
+
+      if (!isActive) continue;
+
+      const duration = word.end - word.start;
+
+      if (duration <= 0) continue;
+
+      const progress = (t - word.start) / duration;
+
+      // First 30% = still animating
+      if (progress < 0.3) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 export async function generateSubtitlesToStream(
   stream: any,
   subtitles: any[],
   project: any,
   subtitleTheme: any
 ) {
-  const fps = project.fps || 30;
+  // const fps = project.fps || 30;
+  const fps = 30;
   const duration = project.duration || 10;
   const width = project.width || 1920;
   const height = project.height || 1080;
@@ -508,14 +548,44 @@ export async function generateSubtitlesToStream(
     console.error("FFmpeg stdin stream error:", err);
   });
 
+  let previousState = "";
+  let previousPng: Buffer | null = null;
+
   for (let i = 0; i < totalFrames; i++) {
     const t = i / fps;
-
-    ctx.clearRect(0, 0, width, height);
 
     const activeLines = subtitles.filter(
       (line: any) => line.start <= t && line.end >= t
     );
+
+    const isAnimating = hasRunningAnimation(activeLines, t, subtitleTheme);
+
+    // Build a state string for this frame
+    const currentState = JSON.stringify(
+      activeLines.map((line) => ({
+        id: line.id,
+        words: line.words.map((w: any) => ({
+          active: w.start <= t && w.end >= t,
+        })),
+      }))
+    );
+
+    // Nothing changed -> reuse previous PNG
+    if (!isAnimating && currentState === previousState && previousPng) {
+      const canWrite = stream.write(previousPng);
+
+      if (!canWrite) {
+        await new Promise((resolve) => {
+          stream.once("drain", resolve);
+        });
+      }
+
+      continue;
+    }
+
+    previousState = currentState;
+
+    ctx.clearRect(0, 0, width, height);
 
     for (const line of activeLines) {
       renderLine(ctx, line, t, subtitleTheme, width, height);
@@ -523,7 +593,10 @@ export async function generateSubtitlesToStream(
 
     const pngBuffer = await canvas.toBuffer("png");
 
+    previousPng = pngBuffer;
+
     const canWrite = stream.write(pngBuffer);
+
     if (!canWrite) {
       await new Promise((resolve) => {
         stream.once("drain", resolve);
