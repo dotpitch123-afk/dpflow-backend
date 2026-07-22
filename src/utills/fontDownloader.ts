@@ -40,7 +40,7 @@ const FONT_MAP: Record<string, string[]> = {
     path.join(FONT_DIR, "Roboto-Italic.ttf"),
   ],
 
-  Impact: [path.join(FONT_DIR, "Impact.ttf")],
+  Impact: [path.join(FONT_DIR, "impact.ttf")],
 
   "Arial Black": [
     path.join(FONT_DIR, "arial.ttf"),
