@@ -1,7 +1,10 @@
 import path from "path";
 import { FontLibrary } from "skia-canvas";
+import fs from "fs";
 
-const FONT_DIR = path.join(process.cwd(), "/fonts");
+const FONT_DIR = path.join(process.cwd(), "fonts");
+console.log("path", FONT_DIR);
+console.log("exists", fs.existsSync(FONT_DIR));
 
 const FONT_MAP: Record<string, string[]> = {
   Poppins: [
